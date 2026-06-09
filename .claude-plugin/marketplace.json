@@ -1,0 +1,24 @@
+{
+  "name": "recon",
+  "owner": {
+    "name": "ISKIN",
+    "url": "https://github.com/mrakBH"
+  },
+  "metadata": {
+    "description": "recon — recent, engagement-ranked research across Reddit, Hacker News and GitHub."
+  },
+  "plugins": [
+    {
+      "name": "recon",
+      "description": "Research what people actually say about any topic in the last 30 days. Ranks Reddit, Hacker News and GitHub by real engagement — keyless, zero-config.",
+      "version": "1.0.0",
+      "author": {
+        "name": "ISKIN",
+        "url": "https://github.com/mrakBH"
+      },
+      "source": "./",
+      "category": "research",
+      "homepage": "https://github.com/mrakBH/recon"
+    }
+  ]
+}

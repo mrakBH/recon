@@ -1,0 +1,13 @@
+{
+  "name": "recon",
+  "version": "1.0.0",
+  "description": "Research what people actually say about any topic in the last 30 days. Ranks Reddit, Hacker News and GitHub by real engagement — keyless, zero-config.",
+  "author": {
+    "name": "ISKIN",
+    "url": "https://github.com/mrakBH"
+  },
+  "homepage": "https://github.com/mrakBH/recon",
+  "repository": "https://github.com/mrakBH/recon",
+  "license": "MIT",
+  "keywords": ["research", "deep-research", "reddit", "hackernews", "github", "trends", "agent-skill"]
+}
