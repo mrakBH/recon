@@ -1,40 +1,47 @@
-"""Tiny stdlib HTTP helper. No third-party deps — keeps the skill zero-install.
-
-macOS Python builds frequently ship without a usable CA bundle, which breaks
-TLS verification for everyone who hasn't run "Install Certificates.command".
-Since this tool only performs read-only GETs against public APIs (no secrets
-are ever sent), we verify when we can and transparently fall back to an
-unverified context when the local cert store is missing.
-"""
-
+"""Fetch public JSON using system trust. Never forward credentials to redirects."""
 import json
+import os
+import sys
 import ssl
 import urllib.request
 import urllib.error
+from urllib.parse import urlsplit
 
-UA = "recon-skill/1.0 (+https://github.com/mrakBH/recon)"
+UA = "recon-skill/1.1 (+https://github.com/mrakBH/recon)"
 
 
-def _read(req, timeout, ctx):
-    with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
-        return json.loads(r.read().decode("utf-8", "replace"))
+class SourceError(Exception):
+    """Short, displayable failure without request details."""
+
+
+class DirectOnly(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        raise SourceError("redirect")
 
 
 def get_json(url, timeout=12, headers=None):
-    """GET a URL and parse JSON. Returns parsed data or None on any failure."""
-    h = {"User-Agent": UA, "Accept": "application/json"}
-    if headers:
-        h.update(headers)
+    target = urlsplit(url)
+    if target.scheme != "https" or not target.hostname:
+        raise SourceError("invalid destination")
+    h = {"User-Agent": UA, "Accept": "application/json", **(headers or {})}
+    if any(k.lower() == "authorization" for k in h) and target.netloc != "api.github.com":
+        raise SourceError("invalid credential destination")
     req = urllib.request.Request(url, headers=h)
+    context = ssl.create_default_context()
+    if (sys.platform == "darwin" and not context.get_ca_certs()
+            and "SSL_CERT_FILE" not in os.environ and "SSL_CERT_DIR" not in os.environ
+            and os.path.isfile("/etc/ssl/cert.pem")):
+        context.load_verify_locations(cafile="/etc/ssl/cert.pem")
+    opener = urllib.request.build_opener(
+        DirectOnly(), urllib.request.HTTPSHandler(context=context)
+    )
     try:
-        return _read(req, timeout, ssl.create_default_context())
-    except urllib.error.URLError as e:
-        # Missing/!broken local CA store → retry once without verification.
-        if isinstance(getattr(e, "reason", None), ssl.SSLCertVerificationError):
-            try:
-                return _read(req, timeout, ssl._create_unverified_context())
-            except Exception:
-                return None
-        return None
-    except Exception:
-        return None
+        with opener.open(req, timeout=timeout) as response:
+            data = json.loads(response.read())
+        if not isinstance(data, dict):
+            raise SourceError("unexpected response")
+        return data
+    except urllib.error.HTTPError as error:
+        raise SourceError(f"HTTP {error.code}") from None
+    except (OSError, ValueError):
+        raise SourceError("connection, TLS or JSON error") from None

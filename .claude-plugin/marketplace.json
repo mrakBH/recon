@@ -10,8 +10,8 @@
   "plugins": [
     {
       "name": "recon",
-      "description": "Research what people actually say about any topic in the last 30 days. Ranks Reddit, Hacker News and GitHub by real engagement — keyless, zero-config.",
-      "version": "1.0.0",
+      "description": "Rank recent public results from GitHub, Hacker News and Reddit. Reports partial coverage and failed sources.",
+      "version": "1.1.0",
       "author": {
         "name": "ISKIN",
         "url": "https://github.com/mrakBH"

@@ -13,8 +13,8 @@ def _clean(s):
 
 def _age(created):
     try:
-        days = (datetime.datetime.utcnow()
-                - datetime.datetime.utcfromtimestamp(float(created))).days
+        days = (datetime.datetime.now(datetime.timezone.utc)
+                - datetime.datetime.fromtimestamp(float(created), datetime.timezone.utc)).days
         if days <= 0:
             return "today"
         if days == 1:
@@ -28,8 +28,8 @@ def render(topic, days, items, limit=25):
     lines = []
     lines.append(f"# recon · {topic} · last {days} days")
     lines.append(
-        f"_{len(items)} ranked results, scored by real engagement "
-        f"(upvotes + comments), newest sources merged._\n"
+        f"_{len(items)} ranked results, ranked within each source "
+        f"(points and comments, or stars for GitHub)._\n"
     )
     for i, it in enumerate(items[:limit], 1):
         meta = " · ".join(

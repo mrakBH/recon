@@ -16,8 +16,8 @@ def fetch(topic, since_ts, limit=25):
     )
     data = get_json(url)
     items = []
-    if not data:
-        return items
+    if not isinstance(data.get("hits"), list):
+        raise ValueError("unexpected HN response")
     for h in data.get("hits", []):
         oid = h.get("objectID")
         hn_url = f"https://news.ycombinator.com/item?id={oid}"

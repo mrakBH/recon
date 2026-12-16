@@ -11,7 +11,7 @@ import re
 
 
 def _raw(it):
-    return int(it.get("score", 0)) + 2 * int(it.get("comments", 0))
+    return max(0, int(it.get("score") or 0) + 2 * int(it.get("comments") or 0))
 
 
 def _normalize(items):
@@ -24,7 +24,7 @@ def _normalize(items):
 
 
 def _key(it):
-    t = re.sub(r"\W+", "", (it.get("title") or "").lower())[:60]
+    t = re.sub(r"\W+", "", (it.get("title") or "").lower())
     return t or (it.get("url") or "")
 
 

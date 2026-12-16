@@ -1,31 +1,29 @@
+![recon](cover.jpg)
+
 # /recon
 
-**An AI-agent research tool that reads people, not editors.**
+Rank public posts and repositories for a topic, then inspect the sources before writing a brief. Uses Python 3.10+ and its standard library.
 
-`recon <topic>` searches the social web for any topic over a recent window,
-ranks results by **real engagement** — upvotes, comments, stars — and your agent
-synthesizes them into one tight brief. Google aggregates editors; recon reads
-what real people actually engaged with, this month.
-
-Zero config. **Reddit, Hacker News and GitHub work immediately, no API keys.**
-
-```
-/recon nvidia earnings reaction
-/recon rust async runtimes
-/recon <a person, a product, a trend>
+```sh
+python3 skills/recon/scripts/recon.py "local inference" --sources hackernews,github --days 14 --limit 5 --json
+python3 -m unittest
 ```
 
----
+## Reading a result
+
+Each source is scored separately. Points plus twice the comment count are log-scaled relative to the strongest item in that source. GitHub uses total stars for public repos pushed in the window. Issues do not count as comments. A score of 100 may represent a single result in a small sample. It cannot establish consensus or growth.
+
+JSON includes an errors object. Exit status 1 means every requested source failed. Partial results retain status 0 and emit diagnostics on stderr. A source may limit access or return a subset. TLS verification stays enabled. Check your system trust store if it fails. With an optional GITHUB_TOKEN the client sends credentials only to the GitHub API and declines redirects.
 
 ## Install
 
-**Claude Code** (recommended — auto-updates via marketplace):
+**Claude Code**:
 ```
 /plugin marketplace add mrakBH/recon
 /plugin install recon
 ```
 
-**Codex · Cursor · Copilot · Gemini CLI · 50+ [Agent Skills](https://agentskills.io) hosts:**
+**Clients that support [Agent Skills](https://agentskills.io):**
 ```
 npx skills add mrakBH/recon -g
 ```
@@ -33,19 +31,12 @@ npx skills add mrakBH/recon -g
 
 **Manual:** copy `skills/recon/` into your harness's skills directory.
 
-## Why
-
-Catching up on a fast-moving topic? The community figured it out weeks before
-the training data did. Before a meeting, a sales call, a buying decision, or
-building anything — `recon` tells you what people are *actually* saying right now,
-ranked by what they actually engaged with.
-
 ## Sources
 
 | Source | Signal | Auth |
 |--------|--------|------|
-| **Reddit** | The unfiltered take — top posts & comments, scored by upvotes | none |
-| **Hacker News** | The developer consensus — points & comment volume (Algolia) | none |
+| **Reddit** | Recent posts, upvotes and comment counts | none |
+| **Hacker News** | Stories, points and comment counts (Algolia) | none |
 | **GitHub** | What's being built — repos active in-window, ranked by stars | none (optional `GITHUB_TOKEN`) |
 
 Each source is normalized to a 0–100 engagement score so a hot Reddit thread and
@@ -76,6 +67,6 @@ Part of **[Grimoire](https://github.com/mrakBH/grimoire)** — skills, agents &
 spells for your AI coding agent. recon is free and open. The full grimoire
 (261 skills, 64 agents, 84 commands) → [grimoire-dv1.pages.dev](https://grimoire-dv1.pages.dev).
 
-Telegram · [X](https://x.com/ISKIN_GG) · [Instagram](https://www.instagram.com/iskin_db)
+[Telegram](https://t.me/mrak_dev) · [X](https://x.com/ISKIN_GG) · [Instagram](https://www.instagram.com/iskin_db)
 
 MIT © ISKIN
